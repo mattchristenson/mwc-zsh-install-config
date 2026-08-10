@@ -28,7 +28,10 @@ The script is idempotent — safe to re-run; it skips anything already done.
 4. Recolors `ls` and tab-completion output so directories aren't dark blue —
    also fixes the unreadable blue-on-green rendering of `/mnt/c` directories
    under WSL (other-writable dirs show yellow, normal dirs bright cyan)
-5. Sets zsh as the default shell via `chsh` (Windows Terminal picks this up
+5. Carries over custom environment from `~/.bashrc` — any `export`/`PATH`
+   lines you added beyond the stock Ubuntu skeleton are copied into
+   `~/.zshrc` (zsh doesn't read `.bashrc` or `.profile`)
+6. Sets zsh as the default shell via `chsh` (Windows Terminal picks this up
    on the next new tab)
 
 ## Customizing

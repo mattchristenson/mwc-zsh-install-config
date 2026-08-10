@@ -102,6 +102,24 @@ zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 COLORS
 fi
 
+# Carry over custom environment from ~/.bashrc — zsh never reads .bashrc or
+# .profile, so PATH additions and exports made there would otherwise be lost.
+# Copies any 'export ...' / 'PATH=...' lines that aren't part of the stock
+# Ubuntu skeleton and aren't already in ~/.zshrc.
+echo "==> Carrying over custom PATH/exports from ~/.bashrc..."
+if [ -f "$HOME/.bashrc" ] && ! grep -q 'clearview-env' "$ZSHRC"; then
+    {
+        echo ''
+        echo '# clearview-env: custom environment carried over from ~/.bashrc'
+    } >> "$ZSHRC"
+    grep -E '^(export |PATH=)' "$HOME/.bashrc" | while IFS= read -r line; do
+        grep -qxF "$line" /etc/skel/.bashrc 2>/dev/null && continue
+        grep -qxF "$line" "$ZSHRC" && continue
+        echo "    carrying over: $line"
+        printf '%s\n' "$line" >> "$ZSHRC"
+    done
+fi
+
 echo "==> Setting zsh as your default shell..."
 ZSH_PATH="$(command -v zsh)"
 if [ "${SHELL:-}" = "$ZSH_PATH" ]; then
